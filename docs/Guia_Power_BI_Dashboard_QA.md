@@ -531,21 +531,21 @@ amarillo #FDF7D1, rojo #F6E2E3, verde #E1EFE3, gris #EDF0F4, borde #D2D9E1.
 
 ---
 
-## 10. Cifras de control (2026 v11, tipo Auditoría QA, sin filtros, corte 28-nov-2026)
+## 10. Cifras de control (2026 v12, tipo Auditoría QA, sin filtros, corte 28-nov-2026)
 
 | Indicador | Valor |
 |---|---|
 | Total registros | 100 (65 programados + 35 extraordinarios) |
-| Base del cronograma | 54 (65 − 11 canceladas) |
+| Base del cronograma | 53 (65 − 12 canceladas) |
 | Ejecutadas | 61 |
 | Ejecutadas programadas | 27 |
 | Extraordinarias ejecutadas | 34 |
 | Ejecutadas fuera de tiempo | 17 |
-| Pendientes | 19 (5 Programada · 7 En ejecución · 7 Por Ejecutar) |
+| Pendientes | 18 (3 Programada · 9 En ejecución · 6 Por Ejecutar) |
 | No ejecutadas | 9 |
-| Canceladas | 11 |
-| % Cumplimiento del cronograma | 50,0 % |
-| % Avance total | 113,0 % |
+| Canceladas | 12 |
+| % Cumplimiento del cronograma | 50,9 % |
+| % Avance total | 115,1 % |
 | Meta a hoy | 98,1 % |
 | Auditorías cerradas / abiertas / cierre parcial | 38 / 17 / 6 |
 | Hallazgos (NC + OB, todos los tipos) | 57 · abiertos 34 (19 NC, 15 OB) · cierre parcial 8 |
