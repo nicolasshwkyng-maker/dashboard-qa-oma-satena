@@ -81,9 +81,11 @@
       <div class="qa-filter"><label>Estatus</label>
         <select id="fEstado" class="form-select form-select-sm">
           <option value="">Todos</option>
-          <option value="POR_EJECUTAR">Por Ejecutar (incl. programadas)</option>
+          <option value="POR_EJECUTAR">Por Ejecutar (incl. programadas y en ejecución)</option>
           <option value="PROGRAMADA">Programada (fecha confirmada)</option>
-          <option value="EJECUTADA">Ejecutada</option>
+          <option value="EN_EJECUCION">En ejecución (esperando respuesta)</option>
+          <option value="EJECUTADA">Ejecutada (incl. fuera de tiempo)</option>
+          <option value="FUERA_DE_TIEMPO">Ejecutada fuera de tiempo</option>
           <option value="NO_EJECUTADA">No Ejecutada</option>
           <option value="CANCELADA">Cancelada</option>
         </select>
@@ -340,7 +342,9 @@
               <select class="form-select form-select-sm" id="afEstatus" required>
                 <option value="Por Ejecutar">Por Ejecutar</option>
                 <option value="Programada">Programada (fecha confirmada)</option>
+                <option value="En ejecución">En ejecución</option>
                 <option value="Ejecutada">Ejecutada</option>
+                <option value="Ejecutada fuera de tiempo">Ejecutada fuera de tiempo</option>
                 <option value="No Ejecutada">No Ejecutada</option>
                 <option value="Cancelada">Cancelada</option>
               </select>

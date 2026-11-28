@@ -29,7 +29,9 @@ QA.charts = (function () {
   const DONUT_BUCKET_COLORS = {
     "Por Ejecutar": PALETTE.azulM,
     "Programada": P.celeste,
+    "En ejecución": P.celesteD,
     "Ejecutada": PALETTE.verde,
+    "Ejecutada fuera de tiempo": P.amarilloD,
     "No Ejecutada": PALETTE.rojo,
     "Cancelada": PALETTE.grisM,
     "Extraordinarias": PALETTE.amarillo,

@@ -59,6 +59,9 @@ QA.kpiEngine = (function () {
     // "Programada" (fecha confirmada) es un subestado de pendiente: suma en Por Ejecutar.
     const porEjecutar = audits.filter(a => QA.statusEngine.esPendiente(a.estadoCalculado));
     const estatusProgramada = audits.filter(a => a.estadoCalculado === EST.PROGRAMADA);
+    const enEjecucion = audits.filter(a => a.estadoCalculado === EST.EN_EJECUCION);
+    // Subconjunto de ejecutadas: marcadas "Ejecutada fuera de tiempo" en el Excel.
+    const ejecutadasFueraDeTiempo = ejecutadas.filter(a => a.fueraDeTiempo);
     const noEjecutadas = audits.filter(a => a.estadoCalculado === EST.NO_EJECUTADA);
     const canceladas = audits.filter(a => a.estadoCalculado === EST.CANCELADA);
     const canceladasProgramadas = canceladas.filter(a => !a.esExtraordinaria);
@@ -94,6 +97,8 @@ QA.kpiEngine = (function () {
       extraordinariasEjecutadas: extraordinariasEjecutadas.length,
       porEjecutar: porEjecutar.length,
       estatusProgramada: estatusProgramada.length,
+      enEjecucion: enEjecucion.length,
+      ejecutadasFueraDeTiempo: ejecutadasFueraDeTiempo.length,
       noEjecutadas: noEjecutadas.length,
       canceladas: canceladas.length,
       canceladasProgramadas: canceladasProgramadas.length,
@@ -114,7 +119,7 @@ QA.kpiEngine = (function () {
       lists: {
         totalAuditorias: audits,
         programadas, ejecutadas, ejecutadasProgramadas, extraordinarias, extraordinariasEjecutadas,
-        porEjecutar, estatusProgramada, noEjecutadas, canceladas, canceladasProgramadas, baseCronograma: base, proximos30Dias: en30dias,
+        porEjecutar, estatusProgramada, enEjecucion, ejecutadasFueraDeTiempo, noEjecutadas, canceladas, canceladasProgramadas, baseCronograma: base, proximos30Dias: en30dias,
         hallazgosTotal: findings, hallazgosAbiertos, hallazgosCerrados, hallazgosCierreParcial,
         auditoriasCerradas, auditoriasAbiertas, auditoriasCierreParcial,
       },
@@ -282,7 +287,7 @@ QA.kpiEngine = (function () {
   function auditoriasPorUbicacionItems(audits, label) { return itemsWhere(audits, keyUbicacion, label); }
 
   function estadoPrograma(audits) {
-    const order = ["Por Ejecutar", "Programada", "Ejecutada", "No Ejecutada", "Cancelada", "Extraordinarias"];
+    const order = ["Por Ejecutar", "Programada", "En ejecución", "Ejecutada", "Ejecutada fuera de tiempo", "No Ejecutada", "Cancelada", "Extraordinarias"];
     const counts = countBy(audits, a => a.donutBucket);
     const map = new Map(counts);
     return order.map(label => ({ label, value: map.get(label) || 0 }));

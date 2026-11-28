@@ -58,6 +58,8 @@ QA.comparativo = (function () {
     { group: "Ejecución" },
     { label: "Ejecutados", get: (d) => d.k.ejecutadas, better: "up" },
     { label: "Ejecutados programados", get: (d) => d.k.ejecutadasProgramadas, better: "up" },
+    { label: "Ejecutados fuera de tiempo", get: (d) => d.k.ejecutadasFueraDeTiempo, better: "down" },
+    { label: "En ejecución (esperando respuesta)", get: (d) => d.k.enEjecucion },
     { label: "No ejecutados", get: (d) => d.k.noEjecutadas, better: "down" },
     { label: "Cancelados", get: (d) => d.k.canceladas },
     { group: "Cumplimiento" },

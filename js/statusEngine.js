@@ -9,10 +9,14 @@
  * partir de sus hallazgos vinculados).
  *
  * Estados posibles de auditoría (QA.statusEngine.ESTADOS):
- *   POR_EJECUTAR, PROGRAMADA, EJECUTADA, NO_EJECUTADA, CANCELADA
+ *   POR_EJECUTAR, PROGRAMADA, EN_EJECUCION, EJECUTADA, NO_EJECUTADA, CANCELADA
  *   PROGRAMADA = pendiente con fecha confirmada: es un subestado de "Por
  *   Ejecutar" (cuenta dentro de sus KPIs, brecha y próximos 30 días — ver
  *   esPendiente) pero se distingue en tarjetas, tablas y el gráfico de estado.
+ *   EN_EJECUCION = iniciada, esperando la respuesta del auditado dentro del
+ *   plazo otorgado (p. ej. remotas a OMAs del exterior): también pendiente.
+ *   "Ejecutada fuera de tiempo" en el Excel = EJECUTADA + fueraDeTiempo=true:
+ *   cuenta como ejecutada en todo y además se puede contar/filtrar aparte.
  *
  * Estados posibles de cierre (hallazgo individual, o rollup de auditoría):
  *   ABIERTO, CERRADO, CIERRE_PARCIAL
@@ -25,13 +29,15 @@ window.QA = window.QA || {};
 
 QA.statusEngine = (function () {
   const u = QA.utils;
-  const ESTADOS = { POR_EJECUTAR: "POR_EJECUTAR", PROGRAMADA: "PROGRAMADA", EJECUTADA: "EJECUTADA", NO_EJECUTADA: "NO_EJECUTADA", CANCELADA: "CANCELADA" };
+  const ESTADOS = { POR_EJECUTAR: "POR_EJECUTAR", PROGRAMADA: "PROGRAMADA", EN_EJECUCION: "EN_EJECUCION", EJECUTADA: "EJECUTADA", NO_EJECUTADA: "NO_EJECUTADA", CANCELADA: "CANCELADA" };
   const CIERRE = { ABIERTO: "ABIERTO", CERRADO: "CERRADO", CIERRE_PARCIAL: "CIERRE_PARCIAL" };
 
   const ESTATUS_TEXT_TO_ESTADO = {
     "POR EJECUTAR": ESTADOS.POR_EJECUTAR,
     "PROGRAMADA": ESTADOS.PROGRAMADA,
+    "EN EJECUCION": ESTADOS.EN_EJECUCION,
     "EJECUTADA": ESTADOS.EJECUTADA,
+    "EJECUTADA FUERA DE TIEMPO": ESTADOS.EJECUTADA,
     "NO EJECUTADA": ESTADOS.NO_EJECUTADA,
     "CANCELADA": ESTADOS.CANCELADA,
   };
@@ -40,8 +46,13 @@ QA.statusEngine = (function () {
     return ESTATUS_TEXT_TO_ESTADO[u.normalize(audit.estatus)] || ESTADOS.POR_EJECUTAR;
   }
 
-  /** Pendiente de ejecutar: "Por Ejecutar" o "Programada" (fecha confirmada). */
-  function esPendiente(estado) { return estado === ESTADOS.POR_EJECUTAR || estado === ESTADOS.PROGRAMADA; }
+  /** Estatus "Ejecutada fuera de tiempo": ejecutada en un mes posterior al
+   * del cronograma original (criterio del equipo QA, marcado a mano). */
+  function computeFueraDeTiempo(audit) { return u.normalize(audit.estatus) === "EJECUTADA FUERA DE TIEMPO"; }
+
+  /** Pendiente de ejecutar: "Por Ejecutar", "Programada" (fecha confirmada)
+   * o "En ejecución" (esperando respuesta del auditado). */
+  function esPendiente(estado) { return estado === ESTADOS.POR_EJECUTAR || estado === ESTADOS.PROGRAMADA || estado === ESTADOS.EN_EJECUCION; }
 
   const CIERRE_TEXT_TO_CONST = {
     "ABIERTO": CIERRE.ABIERTO,
@@ -97,7 +108,8 @@ QA.statusEngine = (function () {
    */
   function computeDonutBucket(audit) {
     if (audit.esExtraordinaria) return "Extraordinarias";
-    const labels = { POR_EJECUTAR: "Por Ejecutar", PROGRAMADA: "Programada", EJECUTADA: "Ejecutada", NO_EJECUTADA: "No Ejecutada", CANCELADA: "Cancelada" };
+    if (audit.fueraDeTiempo) return "Ejecutada fuera de tiempo";
+    const labels = { POR_EJECUTAR: "Por Ejecutar", PROGRAMADA: "Programada", EN_EJECUCION: "En ejecución", EJECUTADA: "Ejecutada", NO_EJECUTADA: "No Ejecutada", CANCELADA: "Cancelada" };
     return labels[audit.estadoCalculado] || "Por Ejecutar";
   }
 
@@ -121,6 +133,7 @@ QA.statusEngine = (function () {
   function applyAll(audits, findingsByAuditId) {
     audits.forEach((audit) => {
       audit.estadoCalculado = computeEstado(audit);
+      audit.fueraDeTiempo = computeFueraDeTiempo(audit);
       audit.donutBucket = computeDonutBucket(audit);
       audit.cierreRollup = computeAuditoriaRollup(audit.estadoCalculado, findingsByAuditId ? findingsByAuditId.get(audit.id) : null, audit.cierreManual);
       audit.fechaReferencia = computeFechaReferencia(audit);
@@ -129,5 +142,5 @@ QA.statusEngine = (function () {
     return audits;
   }
 
-  return { ESTADOS, CIERRE, esPendiente, computeEstado, computeCierreHallazgo, computeCierreManual, computeAuditoriaRollup, computeDonutBucket, computeFechaReferencia, applyAll };
+  return { ESTADOS, CIERRE, esPendiente, computeEstado, computeFueraDeTiempo, computeCierreHallazgo, computeCierreManual, computeAuditoriaRollup, computeDonutBucket, computeFechaReferencia, applyAll };
 })();

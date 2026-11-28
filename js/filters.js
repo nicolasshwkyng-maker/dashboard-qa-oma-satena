@@ -85,8 +85,11 @@ QA.filters = (function () {
     if (s.modalidad && a.modalidad !== s.modalidad) return false;
     if (s.ubicacion && a.ciudad !== s.ubicacion) return false;
     if (s.auditor && a.auditorResponsable !== s.auditor) return false;
-    // "Por Ejecutar" incluye las "Programadas" (pendientes con fecha confirmada).
-    if (s.estado && (s.estado === "POR_EJECUTAR" ? !QA.statusEngine.esPendiente(a.estadoCalculado) : a.estadoCalculado !== s.estado)) return false;
+    // "Por Ejecutar" incluye las "Programadas" y "En ejecución" (pendientes);
+    // "FUERA_DE_TIEMPO" = ejecutadas marcadas "Ejecutada fuera de tiempo".
+    if (s.estado === "POR_EJECUTAR" && !QA.statusEngine.esPendiente(a.estadoCalculado)) return false;
+    if (s.estado === "FUERA_DE_TIEMPO" && !a.fueraDeTiempo) return false;
+    if (s.estado && s.estado !== "POR_EJECUTAR" && s.estado !== "FUERA_DE_TIEMPO" && a.estadoCalculado !== s.estado) return false;
     if (s.tipo && a.tipoAmplio !== s.tipo) return false;
     if (s.programacion === "Programada" && a.esExtraordinaria) return false;
     if (s.programacion === "No Programada" && !a.esExtraordinaria) return false;

@@ -17,11 +17,11 @@ QA.tables = (function () {
   let dtFaa = null;
 
   const ESTADO_LABELS = {
-    POR_EJECUTAR: "Por Ejecutar", PROGRAMADA: "Programada", EJECUTADA: "Ejecutada", NO_EJECUTADA: "No Ejecutada", CANCELADA: "Cancelada",
+    POR_EJECUTAR: "Por Ejecutar", PROGRAMADA: "Programada", EN_EJECUCION: "En ejecución", EJECUTADA: "Ejecutada", NO_EJECUTADA: "No Ejecutada", CANCELADA: "Cancelada",
   };
   const P = QA.config.PALETTE; // paleta central (data.js)
   const ESTADO_COLORS = {
-    POR_EJECUTAR: P.acero, PROGRAMADA: P.celesteD, EJECUTADA: P.verde, NO_EJECUTADA: P.rojo, CANCELADA: P.gris,
+    POR_EJECUTAR: P.acero, PROGRAMADA: P.celesteD, EN_EJECUCION: P.azul, EJECUTADA: P.verde, NO_EJECUTADA: P.rojo, CANCELADA: P.gris,
   };
   const CIERRE_LABELS = { CERRADO: "Cerrada", ABIERTO: "Abierta", CIERRE_PARCIAL: "Cierre Parcial" };
   const CIERRE_COLORS = { CERRADO: P.verde, ABIERTO: P.rojo, CIERRE_PARCIAL: P.amarilloD };
@@ -30,8 +30,14 @@ QA.tables = (function () {
     return `<span class="qa-badge" style="color:${color};background:${bg || color + "1a"}">${u.escapeHtml(text)}</span>`;
   }
 
-  function estadoBadgeHtml(estadoCalculado) {
-    const label = ESTADO_LABELS[estadoCalculado] || estadoCalculado || "—";
+  function estadoLabel(estadoCalculado, fueraDeTiempo) {
+    if (fueraDeTiempo) return "Ejecutada fuera de tiempo";
+    return ESTADO_LABELS[estadoCalculado] || estadoCalculado || "—";
+  }
+
+  function estadoBadgeHtml(estadoCalculado, fueraDeTiempo) {
+    if (fueraDeTiempo) return badge("Ejecutada fuera de tiempo", P.amarilloD);
+    const label = estadoLabel(estadoCalculado);
     const color = ESTADO_COLORS[estadoCalculado] || P.gris;
     return badge(label, color);
   }
@@ -58,7 +64,7 @@ QA.tables = (function () {
       { data: "ciudad", title: "Ubicación", render: (v) => u.escapeHtml(v || "No especificado") },
       { data: "fechaProgramada", title: "Fecha Programada", render: (v) => u.formatDate(v), type: "date" },
       { data: "fechaEjecucionReal", title: "Fecha Ejecución", render: (v) => u.formatDate(v) },
-      { data: "estadoCalculado", title: "Estatus", render: (v) => estadoBadgeHtml(v) },
+      { data: "estadoCalculado", title: "Estatus", render: (v, t, row) => estadoBadgeHtml(v, row.fueraDeTiempo) },
       { data: null, title: "Programación", render: (row) => row.esExtraordinaria ? badge("No Programada", P.amarilloD) : badge("Programada", P.acero) },
       { data: "cierreRollup", title: "Cierre", render: (v) => cierreBadgeHtml(v) },
       { data: "auditorResponsable", title: "Responsable", render: (v) => u.escapeHtml(v || "—") },
@@ -212,7 +218,7 @@ QA.tables = (function () {
       "Nombre": a.auditado, "Clasificación": a.clasificacionLabel, "Tipo": a.tipoRegistro === "INSPECCION" ? "Inspección" : "Auditoría",
       "Modalidad": a.modalidad || "No especificado", "Ubicación": a.ciudad || "No especificado",
       "Fecha Programada": u.formatDate(a.fechaProgramada), "Fecha Ejecución": u.formatDate(a.fechaEjecucionReal),
-      "Estatus": ESTADO_LABELS[a.estadoCalculado] || a.estadoCalculado, "Programación": a.esExtraordinaria ? "No Programada" : "Programada",
+      "Estatus": estadoLabel(a.estadoCalculado, a.fueraDeTiempo), "Programación": a.esExtraordinaria ? "No Programada" : "Programada",
       "Cierre": CIERRE_LABELS[a.cierreRollup] || "—",
       "Responsable": a.auditorResponsable || "—",
       "Hallazgos Vinculados": a.hallazgosVinculados || 0,

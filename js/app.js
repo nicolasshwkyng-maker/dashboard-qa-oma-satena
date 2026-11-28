@@ -355,11 +355,11 @@
       }),
       heroCardHtml({
         label: "Auditorías ejecutadas", value: k.ejecutadas, listKey: "ejecutadas", tone: "neutral",
-        sub: `${k.ejecutadasProgramadas} de ${k.baseCronograma} programadas${k.canceladasProgramadas ? ` (sin ${k.canceladasProgramadas} canceladas)` : ""} · ${k.extraordinariasEjecutadas} no programadas`,
+        sub: `${k.ejecutadasProgramadas} de ${k.baseCronograma} programadas${k.canceladasProgramadas ? ` (sin ${k.canceladasProgramadas} canceladas)` : ""} · ${k.extraordinariasEjecutadas} no programadas${k.ejecutadasFueraDeTiempo ? ` · ${k.ejecutadasFueraDeTiempo} fuera de tiempo` : ""}`,
       }),
       heroCardHtml({
         label: "Pendientes por ejecutar", value: k.porEjecutar, listKey: "porEjecutar", tone: "info",
-        sub: `${k.estatusProgramada} con fecha confirmada · ${k.proximos30Dias} en los próximos 30 días`,
+        sub: `${k.estatusProgramada} con fecha confirmada${k.enEjecucion ? ` · ${k.enEjecucion} en ejecución` : ""} · ${k.proximos30Dias} en los próximos 30 días`,
       }),
       heroCardHtml({
         label: "Auditorías sin cerrar", value: abiertasTotal, listKey: "auditoriasAbiertas", tone: abiertasTotal ? "behind" : "ok",
@@ -382,8 +382,10 @@
       kpiGroupHtml("Ejecución", [
         kpiCardHtml("Ejecutados", k.ejecutadas, "Incluye extraordinarios ejecutados", "ejecutadas", "audits", "acero"),
         kpiCardHtml("Ejecutados Programados", k.ejecutadasProgramadas, "Ejecutados que SÍ estaban en el cronograma", "ejecutadasProgramadas", "audits", "acero"),
-        kpiCardHtml("Por Ejecutar", k.porEjecutar, k.estatusProgramada ? `${k.estatusProgramada} con fecha confirmada (Programada)` : null, "porEjecutar", "audits", "acero"),
+        kpiCardHtml("Ejecutadas fuera de tiempo", k.ejecutadasFueraDeTiempo, "Ejecutadas en un mes posterior al del cronograma original — incluidas en Ejecutadas", "ejecutadasFueraDeTiempo", "audits", "acero"),
+        kpiCardHtml("Por Ejecutar", k.porEjecutar, (k.estatusProgramada || k.enEjecucion) ? `Incluye ${k.estatusProgramada} programadas y ${k.enEjecucion} en ejecución` : null, "porEjecutar", "audits", "acero"),
         kpiCardHtml("Programada (fecha confirmada)", k.estatusProgramada, "Pendientes con fecha confirmada — incluidas en Por Ejecutar", "estatusProgramada", "audits", "acero"),
+        kpiCardHtml("En ejecución", k.enEjecucion, "Esperando respuesta del auditado dentro del plazo — incluidas en Por Ejecutar", "enEjecucion", "audits", "acero"),
         kpiCardHtml("No Ejecutadas", k.noEjecutadas, null, "noEjecutadas", "audits", "acero"),
         kpiCardHtml("Canceladas", k.canceladas, "No penalizan: salen de la base del cronograma", "canceladas", "audits", "acero"),
       ].join("")),
@@ -425,8 +427,10 @@
       kpiGroupHtml("Ejecución", [
         kpiCardHtml("Ejecutadas", k.ejecutadas, "Incluye no programadas ejecutadas", "ejecutadas", "audits", "acero"),
         kpiCardHtml("Ejecutadas Programadas", k.ejecutadasProgramadas, "Ejecutadas que SÍ estaban en el cronograma", "ejecutadasProgramadas", "audits", "acero"),
-        kpiCardHtml("Por Ejecutar", k.porEjecutar, k.estatusProgramada ? `${k.estatusProgramada} con fecha confirmada (Programada)` : null, "porEjecutar", "audits", "acero"),
+        kpiCardHtml("Ejecutadas fuera de tiempo", k.ejecutadasFueraDeTiempo, "Ejecutadas en un mes posterior al del cronograma original — incluidas en Ejecutadas", "ejecutadasFueraDeTiempo", "audits", "acero"),
+        kpiCardHtml("Por Ejecutar", k.porEjecutar, (k.estatusProgramada || k.enEjecucion) ? `Incluye ${k.estatusProgramada} programadas y ${k.enEjecucion} en ejecución` : null, "porEjecutar", "audits", "acero"),
         kpiCardHtml("Programada (fecha confirmada)", k.estatusProgramada, "Pendientes con fecha confirmada — incluidas en Por Ejecutar", "estatusProgramada", "audits", "acero"),
+        kpiCardHtml("En ejecución", k.enEjecucion, "Esperando respuesta del auditado dentro del plazo — incluidas en Por Ejecutar", "enEjecucion", "audits", "acero"),
         kpiCardHtml("No Ejecutadas", k.noEjecutadas, null, "noEjecutadas", "audits", "acero"),
         kpiCardHtml("Canceladas", k.canceladas, "No penalizan: salen de la base del cronograma", "canceladas", "audits", "acero"),
       ].join("")),
@@ -495,7 +499,7 @@
         <td>${u.escapeHtml(a.auditado || "—")}</td>
         <td>${u.escapeHtml(a.tipoAuditoria || a.clasificacionLabel || "—")}</td>
         <td>${a.fechaProgramada ? u.formatDate(a.fechaProgramada) : (a.esExtraordinaria ? "No programada" : "—")}</td>
-        <td>${QA.tables.estadoBadgeHtml(a.estadoCalculado)}</td>
+        <td>${QA.tables.estadoBadgeHtml(a.estadoCalculado, a.fueraDeTiempo)}</td>
       </tr>`).join("") : `<tr><td colspan="4" class="text-center text-muted py-3">Sin registros.</td></tr>`;
     }
     if (!kpiModalInstance) kpiModalInstance = new bootstrap.Modal(document.getElementById("kpiModal"));

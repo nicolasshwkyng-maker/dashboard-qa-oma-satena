@@ -114,8 +114,19 @@ Hallazgos y el comparativo separan interno vs externo
 ### ¿Cuándo se considera "ejecutada" una auditoría?
 
 Ya no se infiere de nada: viene directo de la columna **Estatus** del
-Excel (`Por Ejecutar` / `Programada` / `Ejecutada` / `No Ejecutada` / `Cancelada`; "Programada" = pendiente con fecha confirmada, cuenta dentro de Por Ejecutar) — ver
+Excel (`Por Ejecutar` / `Programada` / `En ejecución` / `Ejecutada` / `Ejecutada fuera de tiempo` / `No Ejecutada` / `Cancelada`) — ver
 `js/statusEngine.js#computeEstado`.
+
+- "Programada" = pendiente con fecha confirmada; "En ejecución" = iniciada,
+  esperando la respuesta del auditado dentro del plazo (p. ej. remotas a
+  OMAs del exterior). Ambas cuentan dentro de Por Ejecutar
+  (`statusEngine#esPendiente`) y se muestran aparte.
+- "Ejecutada fuera de tiempo" = ejecutada en un mes posterior al mes del
+  cronograma original. Cuenta como Ejecutada en todos los indicadores
+  (`fueraDeTiempo = true`) y se cuenta y filtra aparte.
+
+La guía para reconstruir el tablero en Power BI Desktop está en
+[docs/Guia_Power_BI_Dashboard_QA.md](docs/Guia_Power_BI_Dashboard_QA.md).
 
 ### ¿Cuándo se considera "cerrada" una auditoría ejecutada?
 
